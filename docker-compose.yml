@@ -1,0 +1,56 @@
+name: pgtest
+
+x-podman:
+  in_pod: false
+
+networks:
+  mytest-internal-net:
+    driver: bridge
+
+volumes:
+  # volumes top-level element: Declaring a volume under the top-level volumes key makes it a named volume that is managed by Docker and available for use by any service. You can also use the external: true option to reference a volume that was created outside of the current Compose file (e.g., using docker volume create).
+  # COMPOSE_PROJECT_NAME is automatically prefixed to the volume name by docker-compose
+  # COMPOSE_PROJECT_NAME is an environment variable used by Docker Compose to define a unique prefix for containers, networks, and volumes, preventing naming conflicts. It defaults to the basename of the current directory but can be explicitly set in a .env file, via the -p command-line flag, or by exporting the variable in the shell.
+  mypostgresql_data:
+    # default location is /var/lib/docker/volumes
+  myredis_data:
+
+services:
+  # postgres:
+  #   image: postgres:17.2-alpine3.21
+  #   userns_mode: "auto:uidmapping=70:@1001,gidmapping=70:@1001"
+  #   logging:
+  #     driver: none
+  #   environment:
+  #     # - DATABASE_URL=postgresql://pguser:password@postgres:5432/pgdb
+  #     - POSTGRES_HOST=postgres
+  #     - POSTGRES_PORT=5432
+  #     - POSTGRES_DB=pgdb
+  #     - POSTGRES_USER=pguser
+  #     - POSTGRES_PASSWORD=password
+  #   restart: on-failure
+  #   networks:
+  #     - mytest-internal-net
+  #   volumes:
+  #     - type: volume
+  #       source: mypostgresql_data  # named volume defined at the root of this compose file
+  #       target: /var/lib/postgresql/data  # path inside the container where postgres stores its data files
+  #   ports:
+  #     - target: 5432 # inside container
+  #       published: 5432
+
+  redis:
+    # image: redis:5.0
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging:
+      driver: none
+    networks:
+      - mytest-internal-net
+    ports:
+      - target: 6379 # inside container
+        published: 6379
+    volumes:
+      - type: volume
+        source: myredis_data  # named volume defined at the root of this compose file
+        target: /data  # path inside the container where Redis stores its data files
